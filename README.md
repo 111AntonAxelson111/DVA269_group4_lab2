@@ -46,9 +46,9 @@ Size         Hierarchy
 3,45   KB    └───testing_and_analyse
 3,45   KB        └───view_rows__IMDB_TMDB_MOVIES_CSV.py
 
-Files    Folders    Total Items    Depth    Total Size    Execution Time
-─────    ───────    ───────────    ─────    ──────────    ──────────────
-19       5          24             2        1,85   GB     939 ms
+Files    Folders    Total Items    Total Size    
+─────    ───────    ───────────    ──────────    
+19       5          24             1,85   GB    
 ```
 
 
