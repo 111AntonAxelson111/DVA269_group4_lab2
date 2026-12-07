@@ -3,6 +3,9 @@ import os
 
 #==== goto project root ======================
 """ 
+We would need to include this codeblock on files not in project root
+
+
 We run this block to go to project root.
 
 Then we can run file like normally like its in project root.
@@ -40,7 +43,6 @@ c = Config()
 
 
 #===== install packages if not installed ==========
-# 
 # not in standard library
 try:
     import numpy as np
