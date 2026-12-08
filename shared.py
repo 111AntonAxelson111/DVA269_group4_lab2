@@ -34,6 +34,16 @@ def ask_user_yes_or_no(text):
             print(s)
 
 
+
+
+
+
+
+
+
+
+
+
 @dataclass(frozen=True)
 class Config:
     
@@ -42,7 +52,6 @@ class Config:
     path_MOVIELENS_folder           :Path = Path(r"data/MOVIELENS")
     path_IMDB_PLOTSUMMARIES_folder  :Path = Path(r"data/IMDB_TMDB_PLOT_SUMMARIES")
 
-    
     #scripts
     path_server_script         :Path = Path(r"server.py")
     path_setup_script          :Path = Path(r"server.py")
@@ -71,9 +80,8 @@ class Config:
     path_embeddings                :Path = Path(r"embeddings/embeddings.npy")
     path_embeddings_movieids       :Path = Path(r"embeddings/embeddings_movieids.npy")
     path_embeddings_extra_metadata :Path = Path(r"embeddings/embeddings_extra_metadata.json")
-    embedding_model_name = "BAAI/bge-small-en-v1.5"
+    embedding_model_name = "BAAI/bge-small-en-v1.5"  #möjligtvis ändra denna
 
- 
     num_expected_rows_in__movie_metadata_1M :int = 1_072_257
     num_expected_rating_rows_in_db    :int = 5_000_000 # we stop here we dont need more
     num_expected_plot_summaries_in_db :int = 27_278
@@ -81,6 +89,37 @@ class Config:
     
     if_no_year_in_movie_lens_title :int = 1000
     if_no_tmdbID :int = 123456789123456789
+    
+    
+    min_rating = 0
+    max_rating = 5 # is in description
+    
+    all_movielens_genres =( 
+        "action"     ,
+        "adventure"  ,
+        "animation"  ,
+        "children"   ,
+        "comedy"     ,
+        "crime"      ,
+        "documentary",
+        "drama"      ,
+        "fantasy"    ,
+        "film-noir"  ,
+        "horror"     ,
+        "imax"       ,
+        "musical"    ,
+        "mystery"    ,
+        "romance"    ,
+        "sci-fi"     ,
+        "thriller"   ,
+        "war"        ,
+        "western"    ,
+    )
+    
+    
+    
+    
+    
     
     schema_db = """
 
