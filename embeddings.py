@@ -5,38 +5,33 @@ import sqlite3
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
-from sentence_transformers import SentenceTransformer  
+
 from typing import List,Tuple,Dict
-from shared import Config,ask_user_yes_or_no
 import time
 import os
 import psutil
 
+from shared import Config,ask_user_yes_or_no
 c = Config()
 
 
-
-
-
-
+#===== install packages if not installed ==========
 # not in standard library
 try:
     import numpy as np
+    from fastembed import TextEmbedding
 except: 
     if ask_user_yes_or_no("you want to install libraries with pip"):
         lis_cmd:List[str]=[
-            f"{sys.executable} -m pip install numpy",
+            f"{sys.executable} -m pip install numpy fastembed",
         ]
         for cmd in lis_cmd:
             if ask_user_yes_or_no(f"you want to execute: '{cmd}' "):
                 os.system(cmd)
             
 import numpy as np
-    
-
-
-
-
+from fastembed import TextEmbedding
+#==================================================
 
 
 
@@ -55,7 +50,7 @@ PLOT_COLUMN     = "plotSummary"
 
 def embedd(
     texts: List[str],
-    model: SentenceTransformer 
+    model: TextEmbedding 
     )->np.ndarray:
     
     if isinstance(texts,str):
@@ -66,14 +61,46 @@ def embedd(
         raise ValueError()
     
     #check the model
-    if not isinstance(model,SentenceTransformer):
+    if not isinstance(model,TextEmbedding):
         raise TypeError()
 
-    embeddings:np.ndarray = model.encode( #return 2d arrray
-        texts,
-        normalize_embeddings=True,
-        show_progress_bar=True
-    )
+
+    #we do this to not get errors in embedding process
+    # also to be able to see progress
+    batchsize = 500
+    batches = []
+    batch   = []
+
+    for text in texts:
+        batch.append(text)
+        if len(batch) == batchsize:
+            batches.append(batch)
+            batch = [] #reset batch
+    if not( batch==[] ):
+        batches.append(batch) 
+    
+    ## 
+    # Now what we do is that we embedd the batches
+    # we do it by embedding batch then creating new
+    # numpy array like: new array = old array + batch array
+    # then returning it, this to not have it fail later after loop.
+    #
+    embeddings = None
+    for i,batch in enumerate(batches):
+        batch_embeddings = np.asarray(
+            list(model.embed(batch)),
+            dtype=np.float32
+        )
+        print(f"progress: [ {i} / {len(batches)} ] {round(time.time()-time_start)} seconds ")
+        if embeddings is None:
+            embeddings = batch_embeddings
+        else:
+            embeddings = np.concatenate(
+                (embeddings, batch_embeddings),
+                axis=0
+            )
+        
+        assert embeddings.ndim==2
     
     return embeddings
     
@@ -132,7 +159,7 @@ def create_embeddings() -> None:
     
     
     model_name= c.embedding_model_name
-    model = SentenceTransformer(model_name)
+    model = TextEmbedding(model_name)
     
     rows = load_movies(path_db)
     rows = split_plots(rows)
@@ -147,6 +174,7 @@ def create_embeddings() -> None:
     
     print("start embedding now")
     embedded_plots = embedd(movie_plots,model)
+    assert isinstance(embedded_plots,np.ndarray)
     
     print(len(embedded_plots)==len(movie_ids))
     
@@ -158,7 +186,7 @@ def create_embeddings() -> None:
     # now write to disk
     
     #create folder we store embeddings in
-    embeddings_folder:Path= c.path_embeddings_folder
+    embeddings_folder:Path= c.path_embeddings_result_folder
     embeddings_folder.mkdir(parents=True, exist_ok=True) #create the folder if not exist
     if not embeddings_folder.is_dir: raise ValueError()
     
@@ -190,7 +218,9 @@ def retrieve_movies(
     path_embeddings_movie_ids = c.path_embeddings_movieids
 
     model_name= c.embedding_model_name
-    model = SentenceTransformer(model_name)
+    model = TextEmbedding(model_name)
+
+
     
     embeddings = np.load(path_embeddings)
     movie_ids = np.load(path_embeddings_movie_ids)
@@ -198,6 +228,8 @@ def retrieve_movies(
 
     query_embedded= embedd([query],model) #returns 2d array with len 1
     assert len(query_embedded)==1
+    assert isinstance(query_embedded,np.ndarray)
+    
     query_embedded= query_embedded[0]
     
     
